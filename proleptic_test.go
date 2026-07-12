@@ -169,3 +169,47 @@ func ExampleProlepticFromRD() {
 	fmt.Println(year, month, day)
 	// Output: 2020 May 8
 }
+
+// Both pairs of functions share one R.D. day-numbering scale, so a given R.D.
+// always refers to the same physical day. What differs is the calendar used to
+// name that day: ToRD and FromRD use the Julian calendar before the Gregorian
+// reform of 1752, while the proleptic functions extend the Gregorian rules
+// backwards over all of history.
+//
+// The two therefore agree from September 14, 1752 onwards, and diverge before it.
+func Example_prolepticCalendar() {
+	// After the reform, the calendars agree.
+	fmt.Println("2024 Gregorian/Julian:", greg.ToRD(2024, time.March, 1))
+	fmt.Println("2024 proleptic:       ", greg.ProlepticToRD(2024, time.March, 1))
+
+	// Before it, they name the same day differently: 11 days apart by 1700.
+	fmt.Println("1700 Gregorian/Julian:", greg.ToRD(1700, time.March, 1))
+	fmt.Println("1700 proleptic:       ", greg.ProlepticToRD(1700, time.March, 1))
+
+	// The same R.D., labelled by each calendar.
+	year, month, day := greg.FromRD(639796)
+	fmt.Printf("R.D. 639796 is %d-%v-%d on the Julian calendar\n", year, month, day)
+	year, month, day = greg.ProlepticFromRD(639796)
+	fmt.Printf("R.D. 639796 is %d-%v-%d on the proleptic Gregorian calendar\n", year, month, day)
+
+	// Output:
+	// 2024 Gregorian/Julian: 738946
+	// 2024 proleptic:        738946
+	// 1700 Gregorian/Julian: 620618
+	// 1700 proleptic:        620607
+	// R.D. 639796 is 1752-September-2 on the Julian calendar
+	// R.D. 639796 is 1752-September-13 on the proleptic Gregorian calendar
+}
+
+// The proleptic functions use astronomical year numbering, in which year 0 is
+// valid and denotes 1 BCE. This differs from ToRD, which uses historical
+// numbering with no year 0 and panics if given one.
+func ExampleProlepticToRD_yearZero() {
+	fmt.Println(greg.ProlepticToRD(1, time.January, 1))  // 1 CE
+	fmt.Println(greg.ProlepticToRD(0, time.January, 1))  // 1 BCE
+	fmt.Println(greg.ProlepticToRD(-1, time.January, 1)) // 2 BCE
+	// Output:
+	// 1
+	// -365
+	// -730
+}

@@ -194,10 +194,54 @@ func TestRD2GregNegative(t *testing.T) {
 	assert.Equal(31, day)
 }
 
+// Converting a date to an R.D. day number turns date arithmetic into plain
+// integer arithmetic.
+func Example() {
+	rataDie := greg.ToRD(2020, time.May, 8)
+	fmt.Println("R.D.:", rataDie)
+
+	year, month, day := greg.FromRD(rataDie)
+	fmt.Printf("back again: %d-%v-%d\n", year, month, day)
+
+	// Because an R.D. is just an integer, "100 days later" is addition, and the
+	// number of days between two dates is subtraction.
+	year, month, day = greg.FromRD(rataDie + 100)
+	fmt.Printf("100 days later: %d-%v-%d\n", year, month, day)
+
+	elapsed := greg.ToRD(2020, time.December, 25) - rataDie
+	fmt.Println("days until Christmas:", elapsed)
+
+	// Output:
+	// R.D.: 737553
+	// back again: 2020-May-8
+	// 100 days later: 2020-August-16
+	// days until Christmas: 231
+}
+
 func ExampleDaysIn() {
 	days := greg.DaysIn(time.February, 2004)
 	fmt.Println(days)
 	// Output: 29
+}
+
+func ExampleIsLeapYear() {
+	fmt.Println(greg.IsLeapYear(2024))
+	fmt.Println(greg.IsLeapYear(2023))
+	fmt.Println(greg.IsLeapYear(1900)) // century, not divisible by 400
+	// Output:
+	// true
+	// false
+	// false
+}
+
+// Dates before the Gregorian reform follow the Julian rule, in which every
+// fourth year is a leap year with no exception for century years.
+func ExampleIsLeapYear_julianCalendar() {
+	fmt.Println(greg.IsLeapYear(1700)) // Julian rule: a leap year
+	fmt.Println(greg.IsLeapYear(1900)) // Gregorian rule: not a leap year
+	// Output:
+	// true
+	// false
 }
 
 func ExampleDateToRD() {
@@ -217,4 +261,40 @@ func ExampleFromRD() {
 	year, month, day := greg.FromRD(737553)
 	fmt.Println(year, month, day)
 	// Output: 2020 May 8
+}
+
+// When the Gregorian calendar was adopted, the days from September 3 to
+// September 13, 1752 were skipped: September 2 was followed directly by
+// September 14. Consecutive R.D. numbers step straight across the gap.
+func ExampleFromRD_gregorianReform() {
+	for rataDie := int64(639796); rataDie <= 639797; rataDie++ {
+		year, month, day := greg.FromRD(rataDie)
+		fmt.Printf("R.D. %d: %d-%v-%d\n", rataDie, year, month, day)
+	}
+	// Output:
+	// R.D. 639796: 1752-September-2
+	// R.D. 639797: 1752-September-14
+}
+
+// Because the days from September 3 to September 13, 1752 never occurred,
+// ToRD panics if given one of them. Use ProlepticToRD if you need a calendar
+// with no gap.
+func ExampleToRD_gregorianReform() {
+	defer func() {
+		fmt.Println("recovered:", recover())
+	}()
+	greg.ToRD(1752, time.September, 10)
+	// Output:
+	// recovered: Error: Date is between GREG_ADJUSTMENT_BEGIN and GREG_ADJUSTMENT_END
+}
+
+// ToRD uses historical year numbering, in which year 1 CE is preceded directly
+// by 1 BCE. Pass BCE years as negative numbers; there is no year 0, and ToRD
+// panics if given one.
+func ExampleToRD_beforeCommonEra() {
+	fmt.Println(greg.ToRD(1, time.January, 1))  // 1 CE
+	fmt.Println(greg.ToRD(-1, time.January, 1)) // 1 BCE
+	// Output:
+	// -1
+	// -367
 }
