@@ -3,6 +3,12 @@
 [![Build Status](https://github.com/hebcal/greg/actions/workflows/go.yml/badge.svg)](https://github.com/hebcal/greg/actions/workflows/go.yml)
 [![GoDoc](https://pkg.go.dev/badge/github.com/hebcal/greg?status.svg)](https://pkg.go.dev/github.com/hebcal/greg)
 
+> [!WARNING]
+> **Deprecated:** this module is no longer maintained. Use
+> [`github.com/hebcal/hebcal-go/greg`](https://pkg.go.dev/github.com/hebcal/hebcal-go/greg) instead.
+> See the [hebcal-go v0.80 migration notes](https://github.com/hebcal/hebcal-go/releases)
+> for details, including the new `greg.RD` day-number type.
+
 Hebcal's greg package converts between Gregorian/Julian dates
 and R.D. ([Rata Die](https://en.wikipedia.org/wiki/Rata_Die))
 day numbers. Dates before September 14, 1752 are interpreted using the Julian calendar.

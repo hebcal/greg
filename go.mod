@@ -1,3 +1,4 @@
+// Deprecated: use github.com/hebcal/hebcal-go/greg instead.
 module github.com/hebcal/greg
 
 go 1.18

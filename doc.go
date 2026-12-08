@@ -15,6 +15,10 @@
 // missing days), see [ProlepticToRD] and [ProlepticFromRD].
 //
 // Note: comments in this package write dates in American format (mm/dd/yy).
+//
+// Deprecated: This module is no longer maintained. Use [github.com/hebcal/hebcal-go/greg] instead.
+//
+// [github.com/hebcal/hebcal-go/greg]: https://pkg.go.dev/github.com/hebcal/hebcal-go/greg
 package greg
 
 // Hebcal - A Jewish Calendar Generator
